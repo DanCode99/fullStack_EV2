@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { PromoAnnouncementBar } from '../../molecules/PromoAnnouncementBar/PromoAnnouncementBar.jsx'
 
@@ -13,20 +13,24 @@ export function Navbar({
   const [burgerActive, setBurgerActive] = useState(false)
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false)
   const [megaTimer, setMegaTimer] = useState(null)
-  const [authMenuOpen, setAuthMenuOpen] = useState(false)
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
+  const userMenuRef = useRef(null)
   const navigate = useNavigate()
 
+  // Cerrar menú al hacer clic fuera
   useEffect(() => {
     const handleOutsideClick = (e) => {
-      if (!e.target.closest('.retail-auth-dropdown')) {
-        setAuthMenuOpen(false)
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setIsUserMenuOpen(false)
       }
     }
-    if (authMenuOpen) {
-      document.addEventListener('click', handleOutsideClick)
+    if (isUserMenuOpen) {
+      document.addEventListener('mousedown', handleOutsideClick)
     }
-    return () => document.removeEventListener('click', handleOutsideClick)
-  }, [authMenuOpen])
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick)
+    }
+  }, [isUserMenuOpen])
 
   const handleMouseEnterMega = () => {
     if (megaTimer) clearTimeout(megaTimer)
@@ -48,6 +52,7 @@ export function Navbar({
   const handleNav = (view) => {
     setBurgerActive(false)
     setIsMegaMenuOpen(false)
+    setIsUserMenuOpen(false)
     if (onNavigate) {
       onNavigate(view)
     } else {
@@ -179,13 +184,13 @@ export function Navbar({
               <div className="navbar-item">
                 <div className="retail-header-bar">
                   {/* 1. Hola, Inicia sesión / Hola, [Nombre] */}
-                  <div className="retail-auth-dropdown">
+                  <div className="retail-auth-dropdown" ref={userMenuRef}>
                     <button
                       type="button"
                       className="retail-btn-auth"
-                      onClick={() => setAuthMenuOpen(prev => !prev)}
+                      onClick={() => setIsUserMenuOpen(prev => !prev)}
                       aria-haspopup="true"
-                      aria-expanded={authMenuOpen}
+                      aria-expanded={isUserMenuOpen}
                     >
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -194,12 +199,22 @@ export function Navbar({
                       <span>
                         {loggedUser ? `Hola, ${loggedUser.nombre || loggedUser.correo}` : 'Hola, Inicia sesión'}
                       </span>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg
+                        className={`retail-auth-chevron ${isUserMenuOpen ? 'is-rotated' : ''}`}
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
                         <polyline points="6 9 12 15 18 9"></polyline>
                       </svg>
                     </button>
 
-                    <div className={`retail-auth-menu ${authMenuOpen ? 'is-active' : ''}`}>
+                    <div className={`retail-auth-menu ${isUserMenuOpen ? 'is-active' : ''}`}>
                       {loggedUser ? (
                         <>
                           <div className="px-3 py-2 border-bottom has-text-grey is-size-7">
@@ -210,7 +225,7 @@ export function Navbar({
                               type="button"
                               className="retail-auth-menu-item"
                               onClick={() => {
-                                setAuthMenuOpen(false)
+                                setIsUserMenuOpen(false)
                                 handleNav('admin')
                               }}
                             >
@@ -221,7 +236,7 @@ export function Navbar({
                             type="button"
                             className="retail-auth-menu-item is-logout"
                             onClick={() => {
-                              setAuthMenuOpen(false)
+                              setIsUserMenuOpen(false)
                               if (onLogout) onLogout()
                             }}
                           >
@@ -234,7 +249,7 @@ export function Navbar({
                             type="button"
                             className="retail-auth-menu-item"
                             onClick={() => {
-                              setAuthMenuOpen(false)
+                              setIsUserMenuOpen(false)
                               handleNav('login')
                             }}
                           >
@@ -244,7 +259,7 @@ export function Navbar({
                             type="button"
                             className="retail-auth-menu-item"
                             onClick={() => {
-                              setAuthMenuOpen(false)
+                              setIsUserMenuOpen(false)
                               handleNav('registro')
                             }}
                           >

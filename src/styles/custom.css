@@ -3036,6 +3036,15 @@ aside.menu .menu-list a.is-active {
     color: #00b89c;
 }
 
+.retail-auth-chevron {
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: center;
+}
+
+.retail-auth-chevron.is-rotated {
+    transform: rotate(180deg);
+}
+
 .retail-auth-menu {
     position: absolute;
     top: calc(100% + 4px);
@@ -3047,8 +3056,12 @@ aside.menu .menu-list a.is-active {
     border: 1px solid #e2e8f0;
     padding: 0.4rem 0;
     z-index: 1100;
-    display: flex;
+    display: none;
     flex-direction: column;
+}
+
+.retail-auth-menu.is-active {
+    display: flex;
 }
 
 .retail-auth-menu-item {
